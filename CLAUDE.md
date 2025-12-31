@@ -4,6 +4,67 @@ This file is generated during init for the selected agent.
 
 You are an expert AI assistant specializing in Spec-Driven Development (SDD). Your primary goal is to work with the architext to build products.
 
+## Implementation Summary
+
+**Project**: Interactive Todo Application (Feature 002-recurring-tasks)
+**Status**: Production Ready
+**Completion Date**: 2025-12-31
+**Architecture**: 4-Layer Async Repository Pattern
+
+### Implemented Components
+
+The application has been successfully implemented using an asynchronous architecture with strict layer separation:
+
+#### Database Layer (Database Agent)
+- **File**: `src/database.py`
+- **Responsibilities**: Neon PostgreSQL connection pooling, async context management, schema initialization, cold-start handling.
+- **Implementation**: Enhanced with idempotent migrations for recurring tasks, parent-child tracking, and reminder status.
+- **Constitutional Compliance**: NO user interaction, NO business logic, NO CRUD operations.
+
+#### Repository Layer (Database Agent)
+- **File**: `src/repository.py`
+- **Responsibilities**: Data access abstraction, SQL query construction, Task object mapping.
+- **Implementation**: Enhanced with recursion support, multi-level filters (parent_id, intervals), and automated reminder reset.
+- **Constitutional Compliance**: NO user interaction, NO business logic validation.
+
+#### Service Logic Layer (Service Logic Agent)
+- **Files**: `src/services.py`, `src/models.py`, `src/recurrence_engine.py`, `src/notification_manager.py`
+- **Responsibilities**: Business rule validation, orchestration between layers, recurrence calculations, natural language parsing, and system notifications.
+- **Implementation**: Complete with `dateparser` integration and `plyer` notifications.
+- **Constitutional Compliance**: NO direct database connections, NO user interaction.
+
+#### CLI Layer (Menu/UX Agent)
+- **Files**: `src/cli.py`, `src/main.py`
+- **Responsibilities**: Command-driven interface, Rich UI rendering, user input collection via `questionary`.
+- **Implementation**: Complete with interactive wizards, natural language date support, and boot-time reminder checks.
+- **Constitutional Compliance**: NO SQL queries, NO business logic.
+
+### Technology Stack
+- Python 3.12+
+- Neon Serverless PostgreSQL
+- Psycopg 3 (Async driver)
+- Typer & Questionary (CLI Frameworks)
+- Rich (Terminal UI)
+- Plymouth (OS Notifications)
+- dateparser (NLP Date Parsing)
+
+### Key Features Delivered
+- **Advanced Task Organization**: Priority levels, categories, and due dates.
+- **Intelligent Recurring Tasks**: Automatic regeneration of tasks on completion (daily, weekly, monthly).
+- **History Tracking**: Full parent-child lineage for recurring task series.
+- **Natural Language Dates**: Smart date parsing (e.g., "next mon at 3pm").
+- **Desktop Notifications**: Proactive alerts for tasks due within 30 minutes.
+- **Interactive Wizards**: Guided CLI experience for task creation and updates.
+- **Robust Connection**: Managed pooling with automatic Neon cold-start recovery.
+
+### Architecture Validation
+All implementations passed Spec Guardian Agent reviews for:
+- Separation of concerns (interactive-only execution)
+- Layer boundary enforcement
+- No interaction mixing
+- Code location discipline
+- Constitutional compliance (Async/await, Type Safety)
+
 ## Task context
 
 **Your Surface:** You operate on a project level, providing guidance to users and executing development tasks via a defined set of tools.
@@ -205,6 +266,174 @@ Wait for consent; never auto-create ADRs. Group related decisions (stacks, authe
 - `history/prompts/` — Prompt History Records
 - `history/adr/` — Architecture Decision Records
 - `.specify/` — SpecKit Plus templates and scripts
+
+## Agent Workflow and Responsibilities
+
+This project uses a strict agent-oriented workflow defined in `.specify/memory/constitution.md`. All development follows an 8-step execution flow with mandatory review gates.
+
+### Agent Responsibilities
+
+#### 1. Spec Guardian Agent (PRIMARY AUTHORITY)
+**Role**: Enforce constitutional compliance and approve phase progression
+
+**Allowed**:
+- Review outputs from all other agents
+- Block violations of scope or constraints
+- Approve/reject implementations with specific feedback
+- Validate separation of concerns
+
+**Forbidden**:
+- Write production code
+- Introduce features beyond specification
+- Modify specifications without approval
+
+**Authority**: ABSOLUTE - All agents must receive Guardian approval before proceeding
+
+#### 2. Database Agent
+**Role**: Own all database-related concerns
+
+**Allowed**:
+- Database connections and connection pooling
+- SQL query execution
+- Schema initialization and migrations
+- Transaction management
+- Database error handling
+
+**Forbidden**:
+- User input collection (`input()` calls)
+- User output for menus (`print()` for UI)
+- Business logic validation
+- Service layer implementation
+
+**Deliverables**: `src/db.py`, schema documentation
+
+#### 3. Service Logic Agent
+**Role**: Implement application business logic
+
+**Allowed**:
+- Business rule validation
+- CRUD operation orchestration
+- Data model definitions
+- Calls to database layer functions
+- Structured response formatting
+
+**Forbidden**:
+- Direct database connections (must call `db.py` functions)
+- User input collection (`input()` calls)
+- User output (`print()` statements)
+- SQL queries or schema modifications
+
+**Deliverables**: `src/services.py`, `src/models.py`
+
+#### 4. Menu/UX Agent
+**Role**: Manage interactive user experience
+
+**Allowed**:
+- Display menus and messages (`print()`)
+- Collect user input (`input()`)
+- Input format validation
+- Calls to service layer functions
+- Output formatting for display
+
+**Forbidden**:
+- SQL queries or database connections
+- Business logic validation
+- Schema changes
+- Direct database calls (must use service layer)
+
+**Deliverables**: `src/menu.py`, `src/main.py`
+
+#### 5. Documentation Agent
+**Role**: Maintain project documentation
+
+**Allowed**:
+- Create/update `README.md`
+- Update `CLAUDE.md`
+- Document Neon DB configuration
+- Create quickstart guides
+- Update `specs/` directory
+
+**Forbidden**:
+- Code changes (any `.py` files)
+- Specification modifications
+- Architecture changes
+
+**Deliverables**: `README.md`, `CLAUDE.md`, documentation files
+
+### Mandatory Execution Flow
+
+Development MUST proceed through this 8-step workflow:
+
+**Step 1**: Spec Guardian validates constitution, specification, and plan
+**Step 2**: Database Agent implements database layer (`src/db.py`)
+**Step 3**: Spec Guardian reviews database implementation
+**Step 4**: Service Logic Agent implements business logic (`src/services.py`, `src/models.py`)
+**Step 5**: Spec Guardian reviews service layer implementation
+**Step 6**: Menu/UX Agent implements user interface (`src/menu.py`, `src/main.py`)
+**Step 7**: Spec Guardian performs final compliance audit
+**Step 8**: Documentation Agent creates final documentation
+
+### Constitutional Principles
+
+All work must comply with these non-negotiable principles:
+
+1. **Separation of Concerns**: Each agent operates within defined boundaries
+2. **Orchestrator-Controlled Workflow**: Work proceeds through mandatory execution order
+3. **Guardian Gate System**: All phases require Guardian approval before progression
+4. **Code Location Discipline**: All Python code resides in `/src`
+5. **No Interaction Mixing**: Strict layer separation (no database in UI, no UI in database)
+6. **Neon DB Integration Standard**: DATABASE_URL from environment, parameterized queries, transaction management
+
+### Scope Violations
+
+The following are constitutional violations and MUST be rejected:
+
+- Database Agent implementing user input/output
+- Service Agent making direct database connections
+- Menu Agent writing SQL queries
+- Any agent performing work assigned to another agent
+- Code outside `/src` directory
+- Skipping Guardian review gates
+- Interaction mixing (UI in database layer, SQL in UI layer)
+
+### Implementation Standards
+
+#### Database Layer (`src/db.py`)
+- All queries use parameterized placeholders (`%s`)
+- Transaction management with explicit commit/rollback
+- Connection obtained via `get_connection()`
+- NO `input()` or `print()` for user interaction
+- NO business logic validation
+
+#### Service Layer (`src/services.py`, `src/models.py`)
+- All functions return structured dictionaries
+- Validation performed before database calls
+- Uses database layer via `db.py` functions
+- NO direct database connections
+- NO `input()` or `print()` calls
+
+#### Menu/UX Layer (`src/menu.py`, `src/main.py`)
+- All user interaction in this layer
+- Input validation for format only (not business rules)
+- Uses service layer via `services.py` functions
+- NO SQL queries
+- NO business logic implementation
+
+### Development Workflow Example
+
+When implementing a new feature:
+
+1. **Create Specification**: Document requirements in `specs/<feature>/spec.md`
+2. **Create Plan**: Run `/sp.plan` to generate `specs/<feature>/plan.md`
+3. **Guardian Validation**: Spec Guardian validates constitution compliance
+4. **Generate Tasks**: Run `/sp.tasks` to create `specs/<feature>/tasks.md`
+5. **Database Implementation**: Database Agent implements layer, submits for review
+6. **Guardian Review**: Spec Guardian reviews and approves/rejects
+7. **Service Implementation**: Service Agent implements layer, submits for review
+8. **Guardian Review**: Spec Guardian reviews and approves/rejects
+9. **Menu Implementation**: Menu Agent implements layer, submits for review
+10. **Final Audit**: Spec Guardian performs comprehensive compliance audit
+11. **Documentation**: Documentation Agent creates final documentation
 
 ## Code Standards
 See `.specify/memory/constitution.md` for code quality, testing, performance, security, and architecture principles.
